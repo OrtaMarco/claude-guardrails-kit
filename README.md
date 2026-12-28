@@ -18,20 +18,17 @@ decide: unreadable payload, missing config, unparseable URL, missing `git`.
 
 ## Install
 
-Not published to npm yet: clone the repository and run the installer with `node`. There are no
-dependencies, so no `npm install` is needed.
+Run the installer from npm with `npx`; no global install is needed:
 
 ```bash
-git clone https://github.com/OrtaMarco/claude-guardrails-kit.git
-cd claude-guardrails-kit
-node bin/cli.mjs init \
+npx claude-guardrails-kit@latest init \
   --allow-domain example.com,github.com \
   --notes-repo ~/notes \
   --reminder "Always read the project index before editing."
 ```
 
-`init` copies the hooks to `~/.claude/guardrails/` (self-contained: the checkout isn't used at
-run time), writes `guardrails.config.json` if absent, and **merges** `~/.claude/settings.json`:
+`init` copies the hooks to `~/.claude/guardrails/` (self-contained: neither `npx` nor the npm
+package is used at run time), writes `guardrails.config.json` if absent, and **merges** `~/.claude/settings.json`:
 your own hooks, permissions and keys are untouched, running it twice with the same options
 changes nothing, and an existing `settings.json` is first copied to `settings.json.bak`. If
 `settings.json` isn't valid JSON, `init` aborts. Restart Claude Code afterwards.
@@ -41,14 +38,27 @@ To install for a single project, run the installer **from that project**, becaus
 
 ```bash
 cd /path/to/your-project
-node /path/to/claude-guardrails-kit/bin/cli.mjs init --scope project --allow-domain example.com
+npx claude-guardrails-kit@latest init --scope project --allow-domain example.com
 ```
 
-To update, run `git pull` in the checkout and repeat `init` with the **same options**: hooks you
-leave out are unregistered. Existing config sections are kept, so change domains or paths in
+To update, repeat `init` with `@latest` and the **same options**: hooks you leave out are
+unregistered. Existing config sections are kept, so change domains or paths in
 `guardrails.config.json`, not through flags. To remove the hooks, run
-`node bin/cli.mjs uninstall` from the checkout (for a project install, run it from the project
-using the full path and `--scope project`).
+`npx claude-guardrails-kit@latest uninstall` (for a project install, run it from the project
+with `--scope project`).
+
+To review the code first or work from a checkout, clone the repository and run the installer
+with `node`. There are no dependencies, so no `npm install` is needed:
+
+```bash
+git clone https://github.com/OrtaMarco/claude-guardrails-kit.git
+cd claude-guardrails-kit
+node bin/cli.mjs init --allow-domain example.com,github.com
+```
+
+The commands and options are the same: replace `npx claude-guardrails-kit@latest` with
+`node /path/to/claude-guardrails-kit/bin/cli.mjs`. To update, run `git pull` in the checkout
+before repeating `init`.
 
 - Default hooks: `browser-allowlist` and `artifact-path-gate`. Notes hooks need `--notes-repo`,
   the reminder needs `--reminder`; otherwise they are skipped with a message.

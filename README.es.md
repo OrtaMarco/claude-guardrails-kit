@@ -19,20 +19,17 @@ ausente.
 
 ## Instalar
 
-Aún no está publicado en npm: clona el repositorio y ejecuta el instalador con `node`. No hay
-dependencias, así que no hace falta `npm install`.
+Ejecuta el instalador desde npm con `npx`; no hace falta instalarlo de forma global:
 
 ```bash
-git clone https://github.com/OrtaMarco/claude-guardrails-kit.git
-cd claude-guardrails-kit
-node bin/cli.mjs init \
+npx claude-guardrails-kit@latest init \
   --allow-domain example.com,github.com \
   --notes-repo ~/notas \
   --reminder "Lee siempre el índice del proyecto antes de editar."
 ```
 
-`init` copia los hooks a `~/.claude/guardrails/` (autocontenidos: el checkout no se usa en
-tiempo de ejecución), crea `guardrails.config.json` si no existe y **fusiona**
+`init` copia los hooks a `~/.claude/guardrails/` (autocontenidos: en tiempo de ejecución no se
+usan ni `npx` ni el paquete de npm), crea `guardrails.config.json` si no existe y **fusiona**
 `~/.claude/settings.json` sin pisar tus hooks, permisos ni claves. Repetirlo con las mismas
 opciones no cambia nada, y si ya había un `settings.json` lo copia antes a `settings.json.bak`.
 Si el JSON está roto, aborta sin tocarlo. Reinicia Claude Code al terminar.
@@ -42,14 +39,27 @@ Para instalarlo en un solo proyecto, ejecuta el instalador **desde ese proyecto*
 
 ```bash
 cd /ruta/a/tu-proyecto
-node /ruta/a/claude-guardrails-kit/bin/cli.mjs init --scope project --allow-domain example.com
+npx claude-guardrails-kit@latest init --scope project --allow-domain example.com
 ```
 
-Para actualizar, haz `git pull` en el checkout y repite `init` con las **mismas opciones**: los
-hooks que omitas dejan de estar registrados. Las secciones de config existentes se conservan,
-así que cambia dominios o rutas en `guardrails.config.json`, no con flags. Para quitar los hooks,
-ejecuta `node bin/cli.mjs uninstall` desde el checkout (si la instalación es de proyecto, desde
-el proyecto, con la ruta completa y `--scope project`).
+Para actualizar, repite `init` con `@latest` y las **mismas opciones**: los hooks que omitas
+dejan de estar registrados. Las secciones de config existentes se conservan, así que cambia
+dominios o rutas en `guardrails.config.json`, no con flags. Para quitar los hooks, ejecuta
+`npx claude-guardrails-kit@latest uninstall` (si la instalación es de proyecto, desde el
+proyecto y con `--scope project`).
+
+Para revisar antes el código o trabajar desde un checkout, clona el repositorio y ejecuta el
+instalador con `node`. No hay dependencias, así que no hace falta `npm install`:
+
+```bash
+git clone https://github.com/OrtaMarco/claude-guardrails-kit.git
+cd claude-guardrails-kit
+node bin/cli.mjs init --allow-domain example.com,github.com
+```
+
+Los comandos y opciones son los mismos: cambia `npx claude-guardrails-kit@latest` por
+`node /ruta/a/claude-guardrails-kit/bin/cli.mjs`. Para actualizar, haz `git pull` en el checkout
+antes de repetir `init`.
 
 - Por defecto: `browser-allowlist` y `artifact-path-gate`. Los hooks de notas piden
   `--notes-repo`; el recordatorio pide `--reminder`.
