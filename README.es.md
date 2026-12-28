@@ -19,16 +19,37 @@ ausente.
 
 ## Instalar
 
+Aún no está publicado en npm: clona el repositorio y ejecuta el instalador con `node`. No hay
+dependencias, así que no hace falta `npm install`.
+
 ```bash
-npx claude-guardrails-kit init \
+git clone https://github.com/OrtaMarco/claude-guardrails-kit.git
+cd claude-guardrails-kit
+node bin/cli.mjs init \
   --allow-domain example.com,github.com \
   --notes-repo ~/notas \
   --reminder "Lee siempre el índice del proyecto antes de editar."
 ```
 
-`init` copia los hooks a `~/.claude/guardrails/`, crea `guardrails.config.json` si no existe y
-**fusiona** `~/.claude/settings.json` sin pisar tus hooks, permisos ni claves; es idempotente y
-deja un `settings.json.bak`. Si el JSON está roto, aborta sin tocarlo.
+`init` copia los hooks a `~/.claude/guardrails/` (autocontenidos: el checkout no se usa en
+tiempo de ejecución), crea `guardrails.config.json` si no existe y **fusiona**
+`~/.claude/settings.json` sin pisar tus hooks, permisos ni claves. Repetirlo con las mismas
+opciones no cambia nada, y si ya había un `settings.json` lo copia antes a `settings.json.bak`.
+Si el JSON está roto, aborta sin tocarlo. Reinicia Claude Code al terminar.
+
+Para instalarlo en un solo proyecto, ejecuta el instalador **desde ese proyecto**, porque
+`--scope project` escribe en el directorio actual:
+
+```bash
+cd /ruta/a/tu-proyecto
+node /ruta/a/claude-guardrails-kit/bin/cli.mjs init --scope project --allow-domain example.com
+```
+
+Para actualizar, haz `git pull` en el checkout y repite `init` con las **mismas opciones**: los
+hooks que omitas dejan de estar registrados. Las secciones de config existentes se conservan,
+así que cambia dominios o rutas en `guardrails.config.json`, no con flags. Para quitar los hooks,
+ejecuta `node bin/cli.mjs uninstall` desde el checkout (si la instalación es de proyecto, desde
+el proyecto, con la ruta completa y `--scope project`).
 
 - Por defecto: `browser-allowlist` y `artifact-path-gate`. Los hooks de notas piden
   `--notes-repo`; el recordatorio pide `--reminder`.
